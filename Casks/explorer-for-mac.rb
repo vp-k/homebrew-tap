@@ -1,6 +1,6 @@
 cask "explorer-for-mac" do
-  version "1.2.1"
-  sha256 "ff74889d5dbaec6ea6ad857e3d62d1fd0803d4f6c69c183020d1d9fa73eea21e"
+  version "1.3.0"
+  sha256 "b243ae26c3bda1146b23aa3a9b2edd96c666b173de69a8f54323f9b4397cf862"
 
   url "https://github.com/vp-k/explorer-for-mac/releases/download/v#{version}/Explorer-#{version}.zip"
   name "Explorer for Mac"
