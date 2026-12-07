@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: vp-k/heredoc-replace
-          ref: 491e3c2
+          ref: 491e3c259dd27a857ff25abf20256fb2dcd644a4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
