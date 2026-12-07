@@ -1,0 +1,53 @@
+name: Verify heredoc-replace npm package
+
+on:
+  push:
+    branches: [packaging/heredoc-replace-npm-v1.0.0]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: vp-k/heredoc-replace
+          ref: 491e3c2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Pack, install and run
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            work=$(mktemp -d /private/tmp/hdc-npm.XXXXXXXX)
+            chgrp "$(id -gn)" "$work"
+          else
+            work=$(mktemp -d)
+          fi
+          trap 'rm -rf "$work"' EXIT
+          mkdir "$work/assets" "$work/project" "$work/state"
+          url=https://github.com/vp-k/heredoc-replace/releases/download/v1.0.0
+          curl -fsSL "$url/SHA256SUMS" -o "$work/assets/SHA256SUMS"
+          while read -r hash name; do
+            curl -fsSL "$url/$name" -o "$work/assets/$name"
+          done < "$work/assets/SHA256SUMS"
+          python3 packaging/npm/pack.py "$work/assets" "$work/out"
+          npm install --global --ignore-scripts --offline --prefix "$work/npm" "$work/out/heredoc-replace-1.0.0.tgz"
+          cli="$work/npm/bin/heredoc-replace"
+          [[ $("$cli" --version) == 'heredoc-replace v1.0.0' ]]
+          export XDG_STATE_HOME="$work/state"
+          target="$work/project/settings.txt"
+          "$cli" write "$target" --root "$work/project" --input examples/demo/write.request --agent
+          cp "$target" "$work/original"
+          "$cli" patch "$target" --root "$work/project" --input examples/demo/patch.request --agent
+          grep -Fx 'timeout=60' "$target"
+          "$cli" undo "$target" --root "$work/project" --agent
+          cmp "$target" "$work/original"
