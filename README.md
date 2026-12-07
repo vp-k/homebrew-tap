@@ -1,6 +1,17 @@
 # vp-k Homebrew Tap
 
-Homebrew casks for apps by vp-k.
+Homebrew formulae and casks for apps by vp-k.
+
+## heredoc-replace
+
+Edit text files from UTF-8 requests passed by file or stdin.
+
+```sh
+brew install vp-k/tap/heredoc-replace
+heredoc-replace --version
+```
+
+[Source and usage](https://github.com/vp-k/heredoc-replace)
 
 ## Explorer for Mac
 

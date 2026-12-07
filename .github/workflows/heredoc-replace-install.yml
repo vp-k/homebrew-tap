@@ -1,0 +1,40 @@
+name: Verify heredoc-replace formula
+
+on:
+  push:
+    branches: [main, packaging/heredoc-replace-v1.0.0]
+    paths:
+      - Formula/heredoc-replace.rb
+      - .github/workflows/heredoc-replace-install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and test formula
+        shell: bash
+        run: |
+          if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew tap vp-k/tap
+          formulas="$(brew --repo vp-k/tap)/Formula"
+          mkdir -p "$formulas"
+          cp Formula/heredoc-replace.rb "$formulas/"
+          brew install vp-k/tap/heredoc-replace
+          brew test vp-k/tap/heredoc-replace
+          heredoc-replace --version
+          file "$(brew --prefix heredoc-replace)/bin/heredoc-replace"
